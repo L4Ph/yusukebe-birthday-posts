@@ -1,0 +1,33 @@
+{
+  "name": "yusukebe-birthday-posts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:client && tsx watch server/index.ts",
+    "build": "npm run build:client",
+    "build:client": "vite build",
+    "start": "tsx server/index.ts",
+    "fetch:posts": "tsx scripts/fetch-posts.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:mutation": "node scripts/mutation-check.mjs",
+    "test:e2e": "npm run build:client && playwright test",
+    "verify": "npm run typecheck && npm run test && npm run test:e2e"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.5",
+    "hono-handle": "^0.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.0.0",
+    "fast-check": "^5.0.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
