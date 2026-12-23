@@ -10,11 +10,13 @@ Hono の SSR + [hono-handle](https://github.com/L4Ph/hono-handle) のハイド�
 ```sh
 npm install
 npm run dev          # クライアントをビルドして http://127.0.0.1:3000 で起動（watch）
+npm run dev -- --host  # 0.0.0.0 で待ち受け（LAN からアクセス可能）
 # または
 npm run build && npm start
 ```
 
-`PORT` / `HOST` 環境変数で待ち受け先を変えられます（既定は `127.0.0.1:3000`）。
+`PORT` / `HOST` 環境変数、または `--host` / `--host=0.0.0.0` で待ち受け先を変えられます
+（既定は `127.0.0.1:3000`）。
 
 ## 仕様
 
