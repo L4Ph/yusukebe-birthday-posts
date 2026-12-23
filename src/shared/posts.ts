@@ -33,6 +33,13 @@ export type InitialState = {
   meta: PostsMeta;
 };
 
+export type PostsData = {
+  source: string;
+  fetchedAt: string;
+  posts: Post[];
+  meta: PostsMeta;
+};
+
 export const INVALID_DATE_MESSAGE = "正しい日付を入力してください（例: 1981-05-31）";
 export const FETCH_ERROR_MESSAGE =
   "記事の取得に失敗しました。時間をおいて再度お試しください。";
@@ -119,5 +126,56 @@ export const summarizePosts = (
     maxDate: dates[dates.length - 1] ?? "",
     source,
     fetchedAt,
+  };
+};
+
+/**
+ * Validate a raw posts snapshot (e.g. data/posts.json) and compute its meta.
+ * Runtime-agnostic so the Node server and the Cloudflare Worker share it.
+ */
+export const parsePostsData = (raw: unknown): PostsData => {
+  if (typeof raw !== "object" || raw === null) {
+    throw new Error("posts data must be an object");
+  }
+  const record = raw as Record<string, unknown>;
+  if (typeof record.source !== "string" || typeof record.fetchedAt !== "string") {
+    throw new Error("posts data must include source and fetchedAt strings");
+  }
+  if (!Array.isArray(record.posts)) {
+    throw new Error("posts data must include a posts array");
+  }
+  const seen = new Set<string>();
+  const posts: Post[] = record.posts.map((entry, index) => {
+    if (typeof entry !== "object" || entry === null) {
+      throw new Error(`posts[${index}] must be an object`);
+    }
+    const post = entry as Record<string, unknown>;
+    if (
+      typeof post.date !== "string" ||
+      typeof post.title !== "string" ||
+      typeof post.url !== "string"
+    ) {
+      throw new Error(`posts[${index}] must include date, title, and url strings`);
+    }
+    if (!parseBirthday(post.date)) {
+      throw new Error(`posts[${index}] has an invalid date: ${post.date}`);
+    }
+    if (!post.url.startsWith("https://yusukebe.com/posts/")) {
+      throw new Error(`posts[${index}] has an unexpected url: ${post.url}`);
+    }
+    if (seen.has(post.url)) {
+      throw new Error(`posts[${index}] duplicates url: ${post.url}`);
+    }
+    seen.add(post.url);
+    return { date: post.date, title: post.title, url: post.url };
+  });
+  if (posts.length === 0) {
+    throw new Error("posts data must not be empty");
+  }
+  return {
+    source: record.source,
+    fetchedAt: record.fetchedAt,
+    posts,
+    meta: summarizePosts(posts, record.source, record.fetchedAt),
   };
 };

@@ -50,11 +50,27 @@ npm run fetch:posts
 タイトルの HTML エンティティは二重エンコード分も含めてデコードし、URL の重複は除去します。
 記事本文は取得せず、タイトルから元記事へリンクします。
 
+## Cloudflare Workers へのデプロイ
+
+`worker/index.ts` が `data/posts.json` をバンドルした Worker エントリで、
+`cloudflare.config.ts` と `vite.config.ts`（`@cloudflare/vite-plugin`）でビルド・デプロイします。
+ローカルの Node サーバー用クライアントビルドは `vite.node.config.ts` に分離しています。
+
+```sh
+npm run dev:cf         # cf dev で Workers ランタイム + Vite を起動
+npm run build:cf       # cf build（.cloudflare/output/ に Build Output）
+npx cf deploy --dry-run  # 認証なしでビルド・アップロード内容を検証
+npm run deploy         # cf deploy（要 cf auth login）
+```
+
+未ログインで一時的に公開する場合は `npx cf deploy --temporary-account` を使えます
+（60 分以内に表示される claim URL からアカウントを引き継ぐ必要があります）。
+
 ## 検証
 
 ```sh
 npm run typecheck      # tsc --noEmit
-npm test               # 単体・プロパティ・API/SSR テスト（72 tests）
+npm test               # 単体・プロパティ・API/SSR・Worker テスト（76 tests）
 npm run test:mutation  # 重要ロジックへの 15 ミューテーションがすべて殺されるか
 npm run test:e2e       # Playwright（ハイドレーション、SSR、JS 無効、エラー系、モバイル幅）
 npm run verify         # typecheck + test + e2e
@@ -64,4 +80,4 @@ npm run verify         # typecheck + test + e2e
 
 - 記事データはスナップショットなので、新着記事は `npm run fetch:posts` で取り直す必要があります。
 - 記事本文やサムネイルは表示しません（元記事へのリンクのみ）。
-- デプロイ設定（Cloudflare Workers など）は含んでいません。ローカルの Node サーバーで動きます。
+- 一時アカウントへのデプロイは 60 分で期限切れになります（claim しない場合）。

@@ -16,9 +16,12 @@
   "include": [
     "src",
     "server",
+    "worker",
     "scripts",
     "tests",
+    "cloudflare.config.ts",
     "vite.config.ts",
+    "vite.node.config.ts",
     "vitest.config.ts",
     "playwright.config.ts"
   ]
